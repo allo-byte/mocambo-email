@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Link Notes — flotante</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<header>
+  <p class="eyebrow">Panel de pruebas · flotante</p>
+  <h1>Link Notes</h1>
+  <p class="sub">Guarda enlaces aquí y ábrela como ventanita flotante (Picture-in-Picture) que
+  se queda arriba de todo mientras esta pestaña siga abierta. Requiere Chrome o Edge recientes.</p>
+</header>
+
+<!-- ===================== Módulo original: Link Notes (sin cambios) ===================== -->
+<div id="app">
+  <div class="toolbar">
+    <button class="primary" id="pipBtn">📌 Abrir ventana flotante</button>
+  </div>
+
+  <div class="add-row">
+    <input type="text" id="titleInput" placeholder="Título (ej. Panel de admin)">
+    <input type="text" id="urlInput" placeholder="https://…">
+    <button id="addBtn">+ Guardar enlace</button>
+  </div>
+
+  <ul id="list"></ul>
+  <p class="empty" id="emptyMsg">Todavía no guardas ningún enlace.</p>
+
+  <div class="status" id="status"></div>
+</div>
+
+<template id="itemTemplate">
+  <li class="item">
+    <div class="info">
+      <div class="title"></div>
+      <div class="url"></div>
+    </div>
+    <button class="icon openBtn" title="Abrir">↗</button>
+    <button class="icon copyBtn" title="Copiar">⧉</button>
+    <button class="icon delBtn" title="Borrar">✕</button>
+  </li>
+</template>
+
+<!-- ===================== Módulo nuevo: Correo Temporal ===================== -->
+<div id="mailApp">
+  <div class="toolbar" style="justify-content:space-between; align-items:center;">
+    <p class="eyebrow" style="margin:0;">Módulo · Correo temporal</p>
+    <span class="mail-dot" id="mailDot" title="Estado de conexión"></span>
+  </div>
+
+  <div class="mail-address-row">
+    <span class="mail-address placeholder" id="mailAddress">Sin generar aún…</span>
+  </div>
+
+  <div class="mail-toolbar">
+    <button class="icon" id="mailCopyBtn" disabled>⧉ Copiar correo</button>
+    <button class="primary" id="mailNewBtn">+ Generar nuevo correo</button>
+  </div>
+
+  <div class="code-box" id="codeBox" data-state="waiting">
+    <div class="code-value" id="codeValue">------</div>
+    <div class="code-caption" id="codeCaption">Esperando correo…</div>
+  </div>
+  <button id="mailCopyCodeBtn" disabled>⧉ Copiar código</button>
+
+  <p class="mail-list-label">Bandeja de entrada</p>
+  <ul id="mailList"></ul>
+  <p class="empty" id="mailEmpty">No hay mensajes todavía.</p>
+
+  <div class="status" id="mailStatus"></div>
+</div>
+
+<template id="mailItemTemplate">
+  <li class="item">
+    <div class="info">
+      <div class="sender"></div>
+      <div class="title"></div>
+    </div>
+    <span class="date"></span>
+  </li>
+</template>
+
+<!-- ===================== Módulo nuevo: Números Temporales (SMS) ===================== -->
+<div id="smsApp">
+  <div class="toolbar" style="justify-content:space-between; align-items:center;">
+    <p class="eyebrow" style="margin:0;">Módulo · SMS Temporal</p>
+    <span class="mail-dot" id="smsDot" title="Estado de conexión"></span>
+  </div>
+
+  <div class="sms-info-box">
+    Números públicos y compartidos. Los SMS son visibles para todos. No uses información privada.
+  </div>
+
+  <p class="mail-list-label">Países disponibles</p>
+  <div class="sms-country-tabs" id="smsCountryTabs"></div>
+
+  <p class="mail-list-label">Números disponibles</p>
+  <div id="smsNumbersGrid" class="sms-numbers-grid">
+    <div class="empty">Selecciona un país arriba</div>
+  </div>
+
+  <div class="sms-selected-info" id="smsSelectedInfo" style="display:none;">
+    <div class="sms-number-display">
+      <span class="sms-number-label">Número seleccionado:</span>
+      <span class="sms-number-value" id="smsSelectedNumber">—</span>
+    </div>
+  </div>
+
+  <div class="sms-sms-section">
+    <div class="sms-sms-header">
+      <p class="mail-list-label" style="margin:0;">Mensajes SMS</p>
+      <div class="sms-controls">
+        <label class="sms-auto-refresh">
+          <input type="checkbox" id="smsAutoRefresh" checked> Auto-refresh
+        </label>
+        <button class="icon" id="smsRefreshBtn" disabled>↻</button>
+      </div>
+    </div>
+
+    <div id="smsCodeBox" class="code-box" data-state="waiting">
+      <div class="code-value" id="smsCodeValue">------</div>
+      <div class="code-caption" id="smsCodeCaption">Selecciona un número…</div>
+    </div>
+    <button id="smsCopyCodeBtn" disabled>⧉ Copiar código</button>
+
+    <div id="smsList" class="sms-list"></div>
+    <p class="empty" id="smsEmpty">Selecciona un número para ver los SMS.</p>
+  </div>
+
+  <div class="status" id="smsStatus"></div>
+</div>
+
+<template id="smsItemTemplate">
+  <li class="item">
+    <div class="info">
+      <div class="sender"></div>
+      <div class="title sms-msg-text"></div>
+    </div>
+    <span class="date"></span>
+  </li>
+</template>
+
+<script src="js/linknotes.js"></script>
+<script src="js/tempmail.js"></script>
+<script src="js/freesms.js"></script>
+</body>
+</html>

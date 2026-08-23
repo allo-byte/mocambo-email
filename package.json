@@ -1,0 +1,10 @@
+{
+  "name": "linknotes-tempmail",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Link Notes + módulo Correo Temporal. Un solo comando para instalar y correr.",
+  "scripts": {
+    "start": "npm install --prefix backend --silent && npm start --prefix backend",
+    "dev": "npm install --prefix backend --silent && npm run dev --prefix backend"
+  }
+}
