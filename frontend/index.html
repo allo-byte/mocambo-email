@@ -144,8 +144,58 @@
   </li>
 </template>
 
+<!-- ===================== Módulo nuevo: Verificador QR ===================== -->
+<div id="qrApp">
+  <div class="toolbar" style="justify-content:space-between; align-items:center;">
+    <p class="eyebrow" style="margin:0;">Módulo · Verificador QR</p>
+    <span class="mail-dot" id="qrDot" title="Estado de cámara"></span>
+  </div>
+
+  <div class="qr-mode-tabs">
+    <button class="sms-country-btn active" data-mode="camera" id="qrModeCamera">📷 Cámara</button>
+    <button class="sms-country-btn" data-mode="upload" id="qrModeUpload">🖼️ Subir imagen</button>
+  </div>
+
+  <!-- Modo cámara -->
+  <div id="qrCameraView" class="qr-camera-view">
+    <video id="qrVideo" autoplay playsinline></video>
+    <canvas id="qrCanvas" style="display:none;"></canvas>
+    <div class="qr-scan-line"></div>
+    <p class="qr-camera-hint">Apunta la cámara al código QR</p>
+  </div>
+
+  <!-- Modo subir imagen -->
+  <div id="qrUploadView" class="qr-upload-view" style="display:none;">
+    <label for="qrFileInput" class="qr-dropzone" id="qrDropzone">
+      <input type="file" id="qrFileInput" accept="image/*" hidden>
+      <span class="qr-dropzone-text">Arrastra una imagen aquí o haz clic para seleccionar</span>
+    </label>
+    <img id="qrPreview" class="qr-preview" style="display:none;">
+  </div>
+
+  <!-- Resultado -->
+  <div class="qr-result-box" id="qrResultBox" data-state="waiting">
+    <div class="qr-result-label">Resultado</div>
+    <div class="qr-result-value" id="qrResultValue">Esperando escaneo…</div>
+  </div>
+
+  <div class="qr-actions">
+    <button class="icon" id="qrCopyBtn" disabled>⧉ Copiar contenido</button>
+    <button class="icon" id="qrOpenBtn" disabled>↗ Abrir enlace</button>
+    <button class="icon" id="qrClearBtn" disabled>✕ Limpiar</button>
+  </div>
+
+  <p class="mail-list-label">Historial de escaneos</p>
+  <ul id="qrHistory"></ul>
+  <p class="empty" id="qrEmpty">Aún no has escaneado ningún código.</p>
+
+  <div class="status" id="qrStatus"></div>
+</div>
+
 <script src="js/linknotes.js"></script>
 <script src="js/tempmail.js"></script>
 <script src="js/freesms.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.min.js"></script>
+<script src="js/qrverifier.js"></script>
 </body>
 </html>
