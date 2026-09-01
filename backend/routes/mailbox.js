@@ -5,6 +5,7 @@
  *  - Oculta el token del proveedor (nunca llega al frontend).
  *  - Reintentos automáticos ante fallo de red.
  *  - Enriquece los mensajes con el código de verificación detectado.
+ *  - Mantiene historial de correos recientes (1 hora).
  * ------------------------------------------------------------------
  */
 
@@ -15,6 +16,30 @@ const { extractVerificationCode } = require('../utils/codeExtractor');
 const router = express.Router();
 
 let currentMailbox = null; // { login, domain, address, token } — en memoria
+
+// Historial de correos recientes (última hora)
+const emailHistory = [];
+const HISTORY_EXPIRY_MS = 60 * 60 * 1000; // 1 hora
+
+function addToHistory(mailbox) {
+  emailHistory.unshift({
+    address: mailbox.address,
+    token: mailbox.token,
+    createdAt: new Date().toISOString(),
+  });
+  // Limpiar entradas expiradas
+  const now = Date.now();
+  while (emailHistory.length > 0 && (now - new Date(emailHistory[emailHistory.length - 1].createdAt).getTime()) > HISTORY_EXPIRY_MS) {
+    emailHistory.pop();
+  }
+}
+
+function getHistory() {
+  const now = Date.now();
+  return emailHistory
+    .filter(entry => (now - new Date(entry.createdAt).getTime()) < HISTORY_EXPIRY_MS)
+    .map(({ address, createdAt }) => ({ address, createdAt }));
+}
 
 const MAX_RETRIES = Number(process.env.MAX_RETRIES || 5);
 
@@ -49,6 +74,10 @@ function logProviderError(context, err) {
 router.post('/new', async (req, res) => {
   try {
     const mailbox = await withRetry(() => provider.generateRandomMailbox());
+    // Guardar el anterior en historial si existe
+    if (currentMailbox) {
+      addToHistory(currentMailbox);
+    }
     currentMailbox = mailbox;
     res.json({ ok: true, mailbox: toPublicMailbox(mailbox) });
   } catch (err) {
@@ -63,6 +92,30 @@ router.post('/new', async (req, res) => {
 });
 
 router.get('/current', (req, res) => {
+  res.json({ ok: true, mailbox: toPublicMailbox(currentMailbox) });
+});
+
+router.get('/history', (req, res) => {
+  res.json({ ok: true, history: getHistory() });
+});
+
+router.post('/reactivate', async (req, res) => {
+  const { address } = req.body;
+  if (!address) {
+    return res.status(400).json({ ok: false, error: 'Se requiere una dirección de correo.' });
+  }
+  const entry = emailHistory.find(e => e.address === address);
+  if (!entry) {
+    return res.status(404).json({ ok: false, error: 'Correo no encontrado en el historial.' });
+  }
+  // Reactivar: mover al actual
+  if (currentMailbox) {
+    addToHistory(currentMailbox);
+  }
+  currentMailbox = { address: entry.address, token: entry.token, login: entry.address.split('@')[0], domain: entry.address.split('@')[1] };
+  // Remover del historial ya que está activo
+  const idx = emailHistory.indexOf(entry);
+  if (idx > -1) emailHistory.splice(idx, 1);
   res.json({ ok: true, mailbox: toPublicMailbox(currentMailbox) });
 });
 

@@ -20,6 +20,8 @@
     copyCodeBtn: document.getElementById('mailCopyCodeBtn'),
     linksBox: document.getElementById('linksBox'),
     linksList: document.getElementById('linksList'),
+    historyBox: document.getElementById('historyBox'),
+    historyList: document.getElementById('historyList'),
     list: document.getElementById('mailList'),
     emptyMsg: document.getElementById('mailEmpty'),
     status: document.getElementById('mailStatus'),
@@ -185,6 +187,91 @@
     });
   }
 
+  function formatTimeAgo(raw) {
+    if (!raw) return '';
+    const d = new Date(raw);
+    if (Number.isNaN(d.getTime())) return raw;
+    const diff = Date.now() - d.getTime();
+    const mins = Math.floor(diff / 60000);
+    if (mins < 1) return 'ahora';
+    if (mins < 60) return `hace ${mins}m`;
+    const hrs = Math.floor(mins / 60);
+    return `hace ${hrs}h`;
+  }
+
+  async function loadHistory() {
+    try {
+      const { history } = await apiFetch('/api/mailbox/history');
+      renderHistory(history || []);
+    } catch (e) { /* ignorar */ }
+  }
+
+  function renderHistory(history) {
+    el.historyList.innerHTML = '';
+
+    if (!history || history.length === 0) {
+      el.historyBox.style.display = 'none';
+      return;
+    }
+
+    el.historyBox.style.display = 'flex';
+
+    history.forEach((entry) => {
+      const li = document.createElement('li');
+      li.className = 'history-item';
+
+      const info = document.createElement('div');
+      info.className = 'history-info';
+
+      const addressSpan = document.createElement('span');
+      addressSpan.className = 'history-address';
+      addressSpan.textContent = entry.address;
+      addressSpan.title = entry.address;
+
+      const timeSpan = document.createElement('span');
+      timeSpan.className = 'history-time';
+      timeSpan.textContent = formatTimeAgo(entry.createdAt);
+
+      info.appendChild(addressSpan);
+      info.appendChild(timeSpan);
+
+      const copyBtn = document.createElement('button');
+      copyBtn.className = 'open-link-btn';
+      copyBtn.textContent = 'Copiar';
+      copyBtn.addEventListener('click', () => {
+        copyText(entry.address, 'Correo copiado ✓');
+      });
+
+      const reactivateBtn = document.createElement('button');
+      reactivateBtn.className = 'open-link-btn';
+      reactivateBtn.style.background = 'var(--ok)';
+      reactivateBtn.textContent = 'Usar';
+      reactivateBtn.addEventListener('click', () => reactivateEmail(entry.address));
+
+      li.appendChild(info);
+      li.appendChild(copyBtn);
+      li.appendChild(reactivateBtn);
+      el.historyList.appendChild(li);
+    });
+  }
+
+  async function reactivateEmail(address) {
+    try {
+      const data = await apiFetch('/api/mailbox/reactivate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ address }),
+      });
+      applyMailbox(data.mailbox);
+      resetInboxState();
+      loadHistory();
+      setStatus('Correo reactivado ✓', 'ok');
+      startPolling();
+    } catch (err) {
+      setStatus(`Error: ${err.message}`, 'err');
+    }
+  }
+
   // ---------- Acciones ----------
   async function requestNewMailbox() {
     el.newEmailBtn.disabled = true;
@@ -194,6 +281,7 @@
       const data = await apiFetch('/api/mailbox/new', { method: 'POST' });
       applyMailbox(data.mailbox);
       resetInboxState();
+      loadHistory();
       setStatus('Correo generado ✓', 'ok');
       startPolling();
     } catch (err) {
@@ -264,6 +352,7 @@
   async function init() {
     setCodeState('waiting', '------', 'Esperando correo…');
     await loadConfig();
+    loadHistory();
 
     try {
       const { mailbox } = await apiFetch('/api/mailbox/current');

@@ -196,6 +196,50 @@ ul#linksList{
 }
 
 /* ==========================================================
+   Sección de historial de correos recientes
+   ========================================================== */
+.history-box{
+  background:var(--panel-2); border:1px solid var(--line); border-radius:10px;
+  padding:12px; display:flex; flex-direction:column; gap:8px;
+}
+
+.history-box .mail-list-label{
+  margin:0 0 4px;
+}
+
+ul#historyList{
+  list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:6px;
+  max-height:150px; overflow-y:auto;
+}
+
+.history-item{
+  background:var(--panel); border:1px solid var(--line); border-radius:8px;
+  padding:8px 10px; display:flex; align-items:center; gap:8px;
+}
+
+.history-item .history-info{
+  flex:1; min-width:0; display:flex; flex-direction:column; gap:2px;
+}
+
+.history-item .history-address{
+  font-family:var(--mono); font-size:11px; color:var(--text-dim);
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+}
+
+.history-item .history-time{
+  font-family:var(--mono); font-size:10px; color:var(--pink-dim);
+}
+
+.history-item .open-link-btn{
+  padding:4px 8px; font-size:11px; background:var(--pink); color:#2a0f1e;
+  border:none; border-radius:6px; cursor:pointer; white-space:nowrap;
+}
+
+.history-item .open-link-btn:hover{
+  background:#ff7fc7;
+}
+
+/* ==========================================================
    Módulo nuevo: Números Temporales (SMS)
    Reutiliza tokens y componentes existentes.
    ========================================================== */
