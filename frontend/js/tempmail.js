@@ -18,6 +18,8 @@
     codeValue: document.getElementById('codeValue'),
     codeCaption: document.getElementById('codeCaption'),
     copyCodeBtn: document.getElementById('mailCopyCodeBtn'),
+    linksBox: document.getElementById('linksBox'),
+    linksList: document.getElementById('linksList'),
     list: document.getElementById('mailList'),
     emptyMsg: document.getElementById('mailEmpty'),
     status: document.getElementById('mailStatus'),
@@ -134,6 +136,53 @@
       setCodeState('not-found', '------', 'No se encontró código.');
       setStatus('Nuevo correo recibido — sin código reconocible.', 'err');
     }
+
+    // Renderizar enlaces
+    renderLinks(codeResult && codeResult.links ? codeResult.links : []);
+  }
+
+  function renderLinks(links) {
+    el.linksList.innerHTML = '';
+
+    if (!links || links.length === 0) {
+      el.linksBox.style.display = 'none';
+      return;
+    }
+
+    el.linksBox.style.display = 'flex';
+
+    links.forEach((link) => {
+      const li = document.createElement('li');
+      li.className = 'link-item' + (link.isVerification ? ' verification' : '');
+
+      const info = document.createElement('div');
+      info.className = 'link-info';
+
+      const urlSpan = document.createElement('span');
+      urlSpan.className = 'link-url';
+      urlSpan.textContent = link.url;
+      urlSpan.title = link.url;
+
+      info.appendChild(urlSpan);
+
+      if (link.isVerification) {
+        const badge = document.createElement('span');
+        badge.className = 'link-badge';
+        badge.textContent = 'Verificación';
+        info.appendChild(badge);
+      }
+
+      const openBtn = document.createElement('button');
+      openBtn.className = 'open-link-btn';
+      openBtn.textContent = 'Abrir';
+      openBtn.addEventListener('click', () => {
+        window.open(link.url, '_blank', 'noopener,noreferrer');
+      });
+
+      li.appendChild(info);
+      li.appendChild(openBtn);
+      el.linksList.appendChild(li);
+    });
   }
 
   // ---------- Acciones ----------
